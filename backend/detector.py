@@ -4,38 +4,26 @@ from typing import Dict, List, Optional
 
 from . import db
 
-MIN_MARKET_SAMPLE = 10  # players needed before we trust a market-wide activity estimate
+MIN_MARKET_SAMPLE = 10
 
 
 @dataclass
 class Row:
     player_id: str
     kind: str
-    count: int               # adds/drops in the short window
-    baseline_per_hr: float   # player's usual hourly rate (an upper bound if baseline_is_bound)
-    raw_ratio: float         # count / max(baseline, 1)
-    ratio: float = 0.0       # raw_ratio divided by the market-wide factor
+    count: int
+    baseline_per_hr: float
+    raw_ratio: float
+    ratio: float = 0.0
     market_factor: float = 1.0
-    delta: Optional[int] = None          # change in short-window count since the previous poll
-    delta_minutes: Optional[int] = None  # how long ago that previous poll was
-    baseline_is_bound: bool = False      # player missing from the long list
+    delta: Optional[int] = None
+    delta_minutes: Optional[int] = None
+    baseline_is_bound: bool = False
 
 
 def metrics(kind, short: Dict[str, int], long: Dict[str, int], short_hours: int,
             long_hours: int, prev: Optional[Dict[str, int]] = None,
             prev_age_min: Optional[float] = None) -> List[Row]:
-    """Score each player in the short-window list.
-
-    Baseline: (long - short) / (long_hours - short_hours) is the player's usual hourly rate.
-    Missing from the long top-N: their 24h count is at most the list's smallest entry, so that
-    gives an upper bound on their baseline. The ratio is then a conservative lower bound
-    instead of the old "baseline = 0" guess, which fired whenever a player merely slid off
-    the bottom of the 24h list.
-
-    Market factor: when everyone's count is ~3x their norm (waiver runs, Sunday morning,
-    Tuesday-night news cycle), that's platform traffic, not news. We divide every ratio by the
-    median ratio so only players moving *more than the market* stand out.
-    """
     rest_hours = max(long_hours - short_hours, 1)
     cutoff = min(long.values()) if long else 0
     rows = []

@@ -5,8 +5,8 @@ import sqlite3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS snapshots (
-    ts           INTEGER NOT NULL,   -- unix seconds of the poll
-    kind         TEXT NOT NULL,      -- 'add' | 'drop'
+    ts           INTEGER NOT NULL,
+    kind         TEXT NOT NULL,
     window_hours INTEGER NOT NULL,
     player_id    TEXT NOT NULL,
     cnt          INTEGER NOT NULL
@@ -39,7 +39,6 @@ def save_snapshot(conn, ts: int, kind: str, hours: int, counts: Dict[str, int]) 
 
 
 def previous_snapshot(conn, kind: str, hours: int, before_ts: int):
-    """(ts, {player_id: count}) of the latest snapshot before before_ts, or None on first run."""
     row = conn.execute(
         "SELECT MAX(ts) FROM snapshots WHERE kind=? AND window_hours=? AND ts<?",
         (kind, hours, before_ts),

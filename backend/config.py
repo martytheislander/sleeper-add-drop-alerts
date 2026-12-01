@@ -26,12 +26,15 @@ class Config:
     min_ratio: float = 2.0
     cooldown_minutes: int = 180
     escalation: float = 2.0
-    exclude_positions: Tuple[str, ...] = ("K", "DEF")
+    exclude_positions: Tuple[str, ...] = ("K", "QB")
     max_alerts: int = 5
     twilio_sid: str = ""
     twilio_token: str = ""
     twilio_from: str = ""
     sms_to: str = ""
+    ntfy_topic: str = ""
+    ntfy_server: str = "https://ntfy.sh"
+    ntfy_token: str = ""
     db_path: str = "data/trending.db"
     players_cache: str = "data/players.json"
 
@@ -49,10 +52,13 @@ class Config:
             min_ratio=float(e("MIN_RATIO", "2.0")),
             cooldown_minutes=int(e("COOLDOWN_MINUTES", "180")),
             escalation=float(e("ESCALATION_FACTOR", "2.0")),
-            exclude_positions=_list("EXCLUDE_POSITIONS", "K,DEF"),
+            exclude_positions=_list("EXCLUDE_POSITIONS", "K,QB"),
             max_alerts=int(e("MAX_ALERTS_PER_POLL", "5")),
             twilio_sid=e("TWILIO_ACCOUNT_SID", ""),
             twilio_token=e("TWILIO_AUTH_TOKEN", ""),
             twilio_from=e("TWILIO_FROM", ""),
             sms_to=e("SMS_TO", ""),
+            ntfy_topic=e("NTFY_TOPIC", ""),
+            ntfy_server=e("NTFY_SERVER", "https://ntfy.sh"),
+            ntfy_token=e("NTFY_TOKEN", ""),
         )

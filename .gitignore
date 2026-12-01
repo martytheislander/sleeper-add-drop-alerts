@@ -224,3 +224,5 @@ __marimo__/
 
 #sqllite data and .json files
 data/*
+
+.vscode/*
