@@ -1,4 +1,3 @@
-"""Client for Sleeper's free, read-only API. Non-commercial use; stay well under 1000 calls/min."""
 from typing import Dict, Optional
 
 import json
@@ -23,14 +22,12 @@ class SleeperClient:
         return r.json()
 
     def trending(self, sport: str, kind: str, lookback_hours: int, limit: int) -> Dict[str, int]:
-        """kind is 'add' or 'drop'. Returns {player_id: count} across all Sleeper users."""
         data = self._get(
             f"/players/{sport}/trending/{kind}?lookback_hours={lookback_hours}&limit={limit}"
         )
         return {str(d["player_id"]): int(d["count"]) for d in data}
 
     def players(self, sport: str = "nfl", max_age_hours: int = 24) -> dict:
-        """~5MB; Sleeper asks for at most one call per day, so it's cached on disk."""
         if self._players is not None:
             return self._players
         fresh = (

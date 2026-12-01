@@ -13,7 +13,6 @@ def test_surge_vs_baseline():
     conn = db.connect(":memory:")
     short = {"p1": 60, "p2": 10, "p3": 80}
     long = {"p1": 60 + 23 * 5, "p2": 10 + 23 * 10, "p3": 80 + 23 * 40}
-    # p1: 60 vs ~5/hr (12x) -> surge; p2: below min_count; p3: 80 vs 40/hr (2x) -> not a surge
     assert [r.player_id for r in find_surges(conn, rows(short, long), **KW)] == ["p1"]
 
 
@@ -24,7 +23,6 @@ def test_new_player_with_empty_long_list_is_a_surge():
 
 
 def test_sliding_off_the_24h_list_is_not_a_surge():
-    # 354 adds/hr, not in the 24h top-N whose smallest entry is 5000 -> baseline could be ~200/hr
     conn = db.connect(":memory:")
     long = {"a": 5000, "b": 8000, "c": 9000}
     r = rows({"x": 354}, long)[0]
@@ -35,8 +33,8 @@ def test_sliding_off_the_24h_list_is_not_a_surge():
 def test_market_wide_waves_are_normalized_away():
     conn = db.connect(":memory:")
     short = {"p%d" % i: 3000 for i in range(12)}
-    long = {"p%d" % i: 3000 + 23 * 1000 for i in range(12)}   # everyone at 3x their usual
-    short["star"], long["star"] = 12000, 12000 + 23 * 1000    # 12x raw, ~4x vs market
+    long = {"p%d" % i: 3000 + 23 * 1000 for i in range(12)}
+    short["star"], long["star"] = 12000, 12000 + 23 * 1000
     kw = dict(KW, min_count=1000, min_ratio=2.0)
     assert [r.player_id for r in find_surges(conn, rows(short, long), **kw)] == ["star"]
 
@@ -46,10 +44,10 @@ def test_cooldown_and_escalation():
     db.record_alert(conn, "p1", "add", NOW, 60)
     long = {"p1": 60}
     later = dict(KW, now=NOW + 600)
-    assert find_surges(conn, rows({"p1": 60}, long), **later) == []        # still cooling down
-    assert find_surges(conn, rows({"p1": 130}, {"p1": 130}), **later)      # >= 2x last alert
+    assert find_surges(conn, rows({"p1": 60}, long), **later) == []
+    assert find_surges(conn, rows({"p1": 130}, {"p1": 130}), **later)
     after = dict(KW, now=NOW + 181 * 60)
-    assert find_surges(conn, rows({"p1": 60}, long), **after)              # cooldown over
+    assert find_surges(conn, rows({"p1": 60}, long), **after)
 
 
 def test_delta_and_snapshots():

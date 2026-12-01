@@ -28,9 +28,6 @@ class TwilioNotifier:
 
 
 class NtfyNotifier:
-    """Push notification via ntfy (https://ntfy.sh or your own server). JSON publish to the
-    server root, so titles/messages can contain any characters."""
-
     def __init__(self, topic: str, server: str = "https://ntfy.sh", token: str = ""):
         self.topic, self.server, self.token = topic, server, token
 

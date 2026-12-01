@@ -30,9 +30,9 @@ Run these commands from the repository root so the database and player cache sta
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
 cp .env.example .env
-python -m backend --top             # see current movers + ratios; tune thresholds
-python -m backend --once --dry-run  # one poll, alerts print to console
-python -m backend                   # poll forever (every 5 min by default)
+python -m backend --top
+python -m backend --once --dry-run
+python -m backend
 pytest backend/tests
 ```
 Add Twilio creds to `.env` to get real texts; with them blank, alerts print to the console.

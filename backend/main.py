@@ -7,7 +7,7 @@ from .detector import find_surges, metrics
 from .notifier import ConsoleNotifier, build_notifier
 from .sleeper import SleeperClient
 
-MAX_DELTA_AGE_MIN = 60  # don't show "since last check" if the last check was longer ago than this
+MAX_DELTA_AGE_MIN = 60
 
 
 def fetch(cfg: Config, client: SleeperClient, kind: str):
@@ -35,7 +35,7 @@ def collect(cfg: Config, client: SleeperClient, conn, now: int):
     for kind in cfg.kinds:
         try:
             short, long = fetch(cfg, client, kind)
-        except Exception as e:  # one failed call shouldn't kill the loop
+        except Exception as e:
             print(f"{kind}: fetch failed: {e}")
             continue
         prev, age = None, None
@@ -67,7 +67,7 @@ def run_cycle(cfg: Config, client: SleeperClient, conn, notifier, now=None) -> i
         extra = len(surges) - len(top)
         if extra:
             lines.append(f"(+{extra} more)")
-        notifier.send("\n".join(lines), title="Sleeper trends")  # one message per poll
+        notifier.send("\n".join(lines), title="Sleeper trends")
         for r in surges[len(top):]:
             print("  (not texted) " + line(cfg, client, r))
         for r in surges:
@@ -77,7 +77,6 @@ def run_cycle(cfg: Config, client: SleeperClient, conn, notifier, now=None) -> i
 
 
 def show_top(cfg: Config, client: SleeperClient, n: int = 15) -> None:
-    """Print current top movers; 'adj' is the market-adjusted ratio the alert rule uses."""
     for kind in cfg.kinds:
         short, long = fetch(cfg, client, kind)
         rows = metrics(kind, short, long, cfg.short_hours, cfg.long_hours)
